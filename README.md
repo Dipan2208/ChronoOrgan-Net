@@ -161,7 +161,7 @@ Ensure you have Python 3.12, Node.js, and local/cloud instances of Redis and Mon
 **1. Boot the FastAPI Backend:**
 
 ```powershell
-git clone https://github.com/<your-github-username>/ChronoOrgan-Net.git
+git clone https://github.com/Dipan2208/ChronoOrgan-Net.git
 cd ChronoOrgan-Net/backend
 python -m venv venv
 .\venv\Scripts\activate
