@@ -19,7 +19,7 @@ ICU telemetry today is highly reactive. Alarms sound only *after* a patient's vi
 ## Live Deployment
 
 - **Backend API (Render):** https://chronoorgan-net-backend.onrender.com
-- **Frontend Dashboard:** *(Add your deployed Vercel/Netlify URL here)*
+- **Frontend Dashboard (Vercel):** https://frontend-kohl-gamma-93.vercel.app
 
 ---
 
