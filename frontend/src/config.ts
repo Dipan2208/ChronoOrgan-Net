@@ -1,5 +1,9 @@
 // frontend/src/config.ts
-// Use this to easily toggle between local testing and your production Render backend
+// Reads VITE_API_URL when configured (e.g., in .env or Vercel), falling back to your production Render backend
 
-export const API_BASE = 'https://qmods-backend.onrender.com';
-export const WS_BASE = 'wss://qmods-backend.onrender.com';
+const rawApiBase =
+  (import.meta.env.VITE_API_URL as string | undefined)?.trim() ||
+  'https://chronoorgan-net-backend.onrender.com';
+
+export const API_BASE = rawApiBase.replace(/\/+$/, '');
+export const WS_BASE = API_BASE.replace(/^http/, 'ws');

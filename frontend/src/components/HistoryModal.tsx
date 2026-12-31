@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { X, Activity } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { API_BASE } from '../config';
 
 interface HistoryModalProps {
   organId: string;
@@ -15,7 +16,7 @@ export default function HistoryModal({ organId, organName, onClose }: HistoryMod
   useEffect(() => {
     // 1. Wrap our fetch logic in a function so we can call it repeatedly
     const fetchHistory = () => {
-      fetch(`https://qmods-backend.onrender.com/api/history/${organId}`)
+      fetch(`${API_BASE}/api/history/${organId}`)
         .then(res => res.json())
         .then((fetchedData: { history?: Array<{ vitals?: Record<string, number> }> }) => {
           // Extract the array from the history key

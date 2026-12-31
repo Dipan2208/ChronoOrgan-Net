@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import type { Vitals } from '../hooks/useEngineSocket';
+import { API_BASE } from '../config';
 
 // Define the props to accept the state and the state-updater function from the hook
 interface VitalControlsProps {
@@ -25,7 +26,7 @@ export const VitalControls: React.FC<VitalControlsProps> = ({ vitals, setVitals 
   useEffect(() => {
     const resetSimulator = async () => {
       try {
-        const res = await fetch('https://qmods-backend.onrender.com/api/marl/reset', { method: 'POST' });
+        const res = await fetch(`${API_BASE}/api/marl/reset`, { method: 'POST' });
         if (res.ok) {
           const data = await res.json();
           const organs = data.observation?.organ_states || data.organ_states || [];
@@ -60,7 +61,7 @@ export const VitalControls: React.FC<VitalControlsProps> = ({ vitals, setVitals 
         ]
       };
 
-      const response = await fetch('https://qmods-backend.onrender.com/api/marl/step', {        
+      const response = await fetch(`${API_BASE}/api/marl/step`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)

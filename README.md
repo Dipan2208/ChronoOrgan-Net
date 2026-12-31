@@ -18,7 +18,7 @@ ICU telemetry today is highly reactive. Alarms sound only *after* a patient's vi
 
 ## Live Deployment
 
-- **Backend API (Render):** https://qmods-backend.onrender.com
+- **Backend API (Render):** https://chronoorgan-net-backend.onrender.com
 - **Frontend Dashboard:** *(Add your deployed Vercel/Netlify URL here)*
 
 ---
@@ -150,7 +150,7 @@ Do **not** commit these to version control. Set them in your local `.env` files 
 
 **Frontend (`frontend/.env`):**
 
-* `VITE_API_URL`: The URL of your deployed backend (e.g., `https://qmods-backend.onrender.com`).
+* `VITE_API_URL`: The URL of your deployed backend (e.g., `https://chronoorgan-net-backend.onrender.com`).
 
 ---
 

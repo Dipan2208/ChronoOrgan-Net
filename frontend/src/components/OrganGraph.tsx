@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { X } from 'lucide-react';
+import { API_BASE } from '../config';
 
 // Define the shape of the incoming live hazard data
 interface OrganGraphProps {
@@ -43,7 +44,7 @@ export default function OrganGraph({ hazards }: OrganGraphProps) {
     const metric = metricMap[selectedOrgan.toLowerCase()];
     
     if (metric) {
-      fetch(`https://qmods-backend.onrender.com/api/history/${metric}`)       
+      fetch(`${API_BASE}/api/history/${metric}`)
         .then(res => res.json())
         .then((data: { history: HistoryItem[] }) => {
           // Format the data for Recharts
