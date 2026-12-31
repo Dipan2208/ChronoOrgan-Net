@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, Activity } from 'lucide-react';
+import { X, Activity, Pause, Play } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { API_BASE } from '../config';
 
@@ -12,8 +12,11 @@ interface HistoryModalProps {
 export default function HistoryModal({ organId, organName, onClose }: HistoryModalProps) {
   const [data, setData] = useState<Array<{ time: string; risk: number }>>([]);
   const [loading, setLoading] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
+    if (isPaused) return;
+
     // 1. Wrap our fetch logic in a function so we can call it repeatedly
     const fetchHistory = () => {
       fetch(`${API_BASE}/api/history/${organId}`)
@@ -42,16 +45,16 @@ export default function HistoryModal({ organId, organName, onClose }: HistoryMod
         });
     };
 
-    // 2. Fetch immediately when the modal opens
+    // 2. Fetch immediately when the modal opens or resumes
     fetchHistory();
 
     // 3. Set up a polling interval to fetch new data every 5 seconds (matching Redis flusher)
     const intervalId = setInterval(fetchHistory, 5000);
 
-    // 4. Cleanup function: stop fetching when the user closes the modal
+    // 4. Cleanup function: stop fetching when the user closes the modal or pauses
     return () => clearInterval(intervalId);
     
-  }, [organId]);
+  }, [organId, isPaused]);
 
   return (
     <div className="absolute inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm rounded-2xl p-4">
@@ -63,9 +66,24 @@ export default function HistoryModal({ organId, organName, onClose }: HistoryMod
             <Activity className="text-cyan-400" size={18} />
             <h3 className="text-white text-sm font-bold">{organName} Historical Trajectory</h3>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
-            <X size={18} />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsPaused(prev => !prev)}
+              className={`flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold transition-colors ${
+                isPaused
+                  ? 'bg-amber-500/20 text-amber-300 hover:bg-amber-500/30'
+                  : 'bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30'
+              }`}
+              title={isPaused ? 'Resume live updates' : 'Pause live updates'}
+            >
+              {isPaused ? <Play size={12} /> : <Pause size={12} />}
+              {isPaused ? 'Paused' : 'Live'}
+            </button>
+            <button type="button" onClick={onClose} className="text-slate-400 hover:text-white transition-colors">
+              <X size={18} />
+            </button>
+          </div>
         </div>
 
         {/* Recharts Line Graph */}

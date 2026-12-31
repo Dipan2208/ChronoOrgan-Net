@@ -356,13 +356,43 @@ async def reset_marl_sandbox():
     }
     return {"status": "reset_success", "observation": obs_serializable}
 
+def _smooth_drift(value: float, max_step: float, low: float, high: float, target: float, pull: float = 0.05) -> float:
+    """Nudge a simulated metric smoothly with gentle mean reversion."""
+    next_val = value + random.uniform(-max_step, max_step) + (target - value) * pull
+    return max(low, min(high, next_val))
+
+
 @app.websocket("/ws/telemetry")
 async def websocket_telemetry_endpoint(websocket: WebSocket):
     await manager.connect(websocket)
     loop_count = 0
+
+    # Baseline simulated patient state that drifts smoothly instead of jumping randomly
+    vitals_state = {
+        "spo2": 96.2,
+        "heart_rate": 84.0,
+        "gcs": 14.0,
+        "creatinine": 1.2,
+        "bilirubin": 1.0,
+    }
+    hazards_state = {
+        "cardiovascular": 42.0,
+        "pulmonary": 36.0,
+        "renal": 28.0,
+        "hepatic": 24.0,
+        "cns": 20.0,
+    }
+
     try:
         while True:
-            hr_val = random.randint(70, 115)
+            vitals_state["heart_rate"] = _smooth_drift(vitals_state["heart_rate"], 2.5, 58.0, 128.0, 86.0)
+            vitals_state["spo2"] = _smooth_drift(vitals_state["spo2"], 0.4, 89.0, 99.5, 95.8)
+            if random.random() < 0.08:
+                vitals_state["gcs"] = max(10.0, min(15.0, vitals_state["gcs"] + random.choice([-1.0, 1.0])))
+            vitals_state["creatinine"] = _smooth_drift(vitals_state["creatinine"], 0.05, 0.7, 2.8, 1.3)
+            vitals_state["bilirubin"] = _smooth_drift(vitals_state["bilirubin"], 0.06, 0.4, 3.2, 1.1)
+
+            hr_val = int(round(vitals_state["heart_rate"]))
             telemetry_data = {
                 "ecg": [round(random.uniform(-0.5, 1.5), 3) for _ in range(10)],
                 "abp": [round(random.uniform(70, 120), 1) for _ in range(10)],
@@ -379,20 +409,23 @@ async def websocket_telemetry_endpoint(websocket: WebSocket):
             ]
 
             current_vitals = {
-                "spo2": round(random.uniform(92.0, 99.0), 1),
+                "spo2": round(vitals_state["spo2"], 1),
                 "heart_rate": hr_val,
-                "gcs": random.randint(12, 15),
-                "creatinine": round(random.uniform(0.8, 2.5), 2),
-                "bilirubin": round(random.uniform(0.5, 3.0), 2)
+                "gcs": int(round(vitals_state["gcs"])),
+                "creatinine": round(vitals_state["creatinine"], 2),
+                "bilirubin": round(vitals_state["bilirubin"], 2)
             }
-            current_risk = round(random.uniform(20.0, 75.0), 1)
-            current_hazards = {
-                "cardiovascular": round(random.uniform(10, 80), 1),
-                "pulmonary": round(random.uniform(10, 80), 1),
-                "renal": round(random.uniform(10, 80), 1),
-                "hepatic": round(random.uniform(10, 80), 1),
-                "cns": round(random.uniform(10, 80), 1)
-            }
+
+            hazards_state["cardiovascular"] = _smooth_drift(hazards_state["cardiovascular"], 3.0, 10.0, 88.0, 44.0)
+            hazards_state["pulmonary"] = _smooth_drift(hazards_state["pulmonary"], 2.8, 10.0, 88.0, 38.0)
+            hazards_state["renal"] = _smooth_drift(hazards_state["renal"], 2.2, 10.0, 88.0, 30.0)
+            hazards_state["hepatic"] = _smooth_drift(hazards_state["hepatic"], 2.0, 10.0, 88.0, 26.0)
+            hazards_state["cns"] = _smooth_drift(hazards_state["cns"], 1.8, 10.0, 88.0, 22.0)
+
+            current_hazards = {organ: round(val, 1) for organ, val in hazards_state.items()}
+            hazard_values = list(current_hazards.values())
+            mean_hazard = sum(hazard_values) / len(hazard_values)
+            current_risk = round(max(10.0, min(95.0, 0.65 * mean_hazard + 0.35 * max(hazard_values))), 1)
 
             if loop_count % 5 == 0:
                 try:
