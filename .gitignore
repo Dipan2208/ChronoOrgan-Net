@@ -8,3 +8,4 @@ backend/data/
 **/.env
 !.env.example
 !**/.env.example
+docs/LIVE_DEMO_AND_PITCH_GUIDE.md

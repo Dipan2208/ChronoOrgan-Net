@@ -42,6 +42,10 @@ from src.models.stgcn import STGCN
 from src.explainability.gnn_explainer import PhysiologyGNNExplainer
 from src.marl.env_simulator import ChronoOrganNetMultiAgentEnv
 
+# Import modular v2 endpoint factories
+from api.endpoints.inference_routes import create_inference_router
+from api.endpoints.sandbox_routes import create_sandbox_router
+
 # Import new modules
 from api.streaming import router as stream_router
 
@@ -534,3 +538,14 @@ async def analyze_clinical_state(state: ClinicalState):
 
     all_tasks = sorted(base_tasks + dynamic_tasks, key=lambda x: x["urgency_score"], reverse=True)
     return {"tasks": all_tasks}
+
+
+# --- Register Modular v2 Routes (Inference + Uncertainty + Counterfactual MARL Sandbox) ---
+app.include_router(
+    create_inference_router(
+        get_context=lambda: ctx,
+        build_model_inputs=build_model_inputs,
+        patient_schema=PatientSliceInput,
+    )
+)
+app.include_router(create_sandbox_router(get_context=lambda: ctx))
