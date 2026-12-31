@@ -19,7 +19,7 @@ ICU telemetry today is highly reactive. Alarms sound only *after* a patient's vi
 ## Live Deployment
 
 - **Backend API (Render):** https://chronoorgan-net-backend.onrender.com
-- **Frontend Dashboard (Vercel):** https://frontend-kohl-gamma-93.vercel.app
+- **Frontend Dashboard (Vercel):** https://chronoorgan-net.vercel.app
 
 ---
 
@@ -186,8 +186,14 @@ Navigate to `http://localhost:5173`. Toggle the "Live Engine" button in the top 
 
 ## Author
 
-**Dipanjana**
+**Dipanjana Ghosh**  
+*Computer Science & Engineering Undergraduate · VIT-AP University*
 
-```
+[![Portfolio](https://img.shields.io/badge/Portfolio-168AAD?style=for-the-badge&logo=vercel&logoColor=white)](https://dipanjana-portfolio.vercel.app)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-123B5D?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/dipanjana-ghosh-a99a522b6)
+[![GitHub](https://img.shields.io/badge/GitHub-071B33?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Dipan2208)
+[![Email](https://img.shields.io/badge/Email-48CAE4?style=for-the-badge&logo=gmail&logoColor=071B33)](mailto:dipanjanaghosh489@gmail.com)
 
-```
+## License
+
+This project is licensed under the [MIT License](LICENSE).
